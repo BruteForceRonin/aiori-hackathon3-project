@@ -1,7 +1,7 @@
 # PS-021 recovery demo
 
 For a one-terminal Docker demo, open Docker Desktop and run `python cli --managed`
-from `src`. The images must already be built. Choose a mode and action in the
+from the repository root. The images must already be built. Choose a mode and action in the
 CLI. It applies the Compose settings, waits for health checks, and runs the
 selected recovery scenario including any required adapter restart. Start AI
 or Agentic runs with `A_GEMINI_API_KEY` and `B_GEMINI_API_KEY` set in the CLI's
@@ -13,12 +13,12 @@ uses a longer A read timeout, so switching between it and another fault
 scenario may recreate A. PostgreSQL keeps its existing volume. Each new order
 is a new task. After an uncertain submission, use Resume with its existing ID.
 
-For Compose recovery tests, open a second terminal in `src` and run
+For Compose recovery tests, open a second terminal at the repository root and run
 `python cli --containers`. This menu shows adapter container status and can stop,
 start, or restart A or B while the first terminal submits or watches a task.
 The menu controls existing Compose containers. PostgreSQL stays running.
 
-From the project root (`src`), run `python cli`. Use Python 3.10+.
+From the repository root, run `python cli`. Use Python 3.10+.
 
 ```powershell
 python cli --a-url http://localhost:8080 --b-url http://localhost:8000
@@ -32,7 +32,7 @@ Run both adapters against your local test database. Start B with `AGENT_MODE=stu
 
 Choose **Standard**, then **Normal run** for the baseline. Expect `COMPLETED` and `Worker stub`. To run a failure scenario, reopen the CLI and choose **Fault testing**, then **Simulate a failure**.
 
-If the CLI reports `Connection refused`, check that Adapter A has finished starting on the port in `--a-url`. In A's terminal, run `.\mvnw.cmd -v` from `src\adapter-a-spring` and confirm Maven reports Java 21. On Windows, Maven uses `JAVA_HOME` when set, even if `java -version` reports a different JDK. Check A's startup log for the first error if the process exits.
+If the CLI reports `Connection refused`, check that Adapter A has finished starting on the port in `--a-url`. In A's terminal, run `.\mvnw.cmd -v` from `adapter-a-spring` and confirm Maven reports Java 21. On Windows, Maven uses `JAVA_HOME` when set, even if `java -version` reports a different JDK. Check A's startup log for the first error if the process exits.
 
 | Scenario | Operator action | Evidence to look for |
 |---|---|---|
