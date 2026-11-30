@@ -1,0 +1,6 @@
+.git
+.idea
+target
+**/.env*
+**/application-local.properties
+repomix-output.xml

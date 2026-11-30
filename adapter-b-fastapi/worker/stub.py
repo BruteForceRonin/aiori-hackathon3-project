@@ -15,7 +15,7 @@ def run(payload: dict) -> dict:
     delay_ms = payload.get("delay_ms",0)  # read "delay_ms" from payload, default 0
     if delay_ms > 0:
         time.sleep(delay_ms/1000)            # wait that long (seconds, not ms)
-    if payload.get("fail") is True :            # payload asks for failure
+    if payload.get("fail"):            # payload asks for failure
         raise RuntimeError("simulated failure")
     return {"worker": "stub", "echo": payload}
 

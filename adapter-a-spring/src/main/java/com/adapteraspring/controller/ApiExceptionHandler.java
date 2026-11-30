@@ -1,6 +1,7 @@
 package com.adapteraspring.controller;
 
 import com.adapteraspring.exception.InvalidPayloadException;
+import com.adapteraspring.exception.PlanningException;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -14,6 +15,12 @@ public class ApiExceptionHandler {
     @ExceptionHandler(InvalidPayloadException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public Map<String, String> invalidPayload(InvalidPayloadException exception) {
+        return Map.of("message", exception.getMessage());
+    }
+
+    @ExceptionHandler(PlanningException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public Map<String, String> planningError(PlanningException exception) {
         return Map.of("message", exception.getMessage());
     }
 

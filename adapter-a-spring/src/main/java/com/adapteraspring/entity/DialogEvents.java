@@ -64,4 +64,24 @@ public class DialogEvents {
         event.transport = "rest";
         return event;
     }
+
+    public static DialogEvents agentDecision(UUID taskId, UUID requestId, String selectedTool) {
+        DialogEvents event = new DialogEvents();
+        event.taskId = taskId;
+        event.requestId = requestId;
+        event.eventType = "AGENT_DECISION";
+        event.message = "tool=" + selectedTool;
+        event.attempt = 0;
+        return event;
+    }
+
+    public static DialogEvents agentAnswer(UUID taskId, UUID requestId, String answer) {
+        DialogEvents event = new DialogEvents();
+        event.taskId = taskId;
+        event.requestId = requestId;
+        event.eventType = "AGENT_ANSWER";
+        event.message = answer == null ? "answer_composed" : answer;
+        event.attempt = 0;
+        return event;
+    }
 }

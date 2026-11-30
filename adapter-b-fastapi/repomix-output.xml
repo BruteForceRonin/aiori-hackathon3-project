@@ -1,0 +1,389 @@
+This file is a merged representation of a subset of the codebase, containing files not matching ignore patterns, combined into a single document by Repomix.
+The content has been processed where comments have been removed, empty lines have been removed, content has been compressed (code blocks are separated by ⋮---- delimiter).
+
+<file_summary>
+This section contains a summary of this file.
+
+<purpose>
+This file contains a packed representation of a subset of the repository's contents that is considered the most important context.
+It is designed to be easily consumable by AI systems for analysis, code review,
+or other automated processes.
+</purpose>
+
+<file_format>
+The content is organized as follows:
+1. This summary section
+2. Repository information
+3. Directory structure
+4. Repository files (if enabled)
+5. Multiple file entries, each consisting of:
+  - File path as an attribute
+  - Full contents of the file
+</file_format>
+
+<usage_guidelines>
+- This file should be treated as read-only. Any changes should be made to the
+  original repository files, not this packed version.
+- When processing this file, use the file path to distinguish
+  between different files in the repository.
+- Be aware that this file may contain sensitive information. Handle it with
+  the same level of security as you would the original repository.
+</usage_guidelines>
+
+<notes>
+- Some files may have been excluded based on .gitignore rules and Repomix's configuration
+- Binary files are not included in this packed representation. Please refer to the Repository Structure section for a complete list of file paths, including binary files
+- Files matching these patterns are excluded: /*.test.*, /*.spec.*, **/tests/**, **/*.config.*
+- Files matching patterns in .gitignore are excluded
+- Files matching default ignore patterns are excluded
+- Code comments have been removed from supported file types
+- Empty lines have been removed from all files
+- Content has been compressed - code blocks are separated by ⋮---- delimiter
+- Files are sorted by Git change count (files with more changes are at the bottom)
+</notes>
+
+</file_summary>
+
+<directory_structure>
+sql/
+  schema.sql
+worker/
+  __init__.py
+  factory.py
+  gemini_worker.py
+  gemini.py
+  stub.py
+.gitignore
+.gitkeep
+.python-version
+core.py
+db.py
+faults.py
+gemini_spike.py
+main.py
+mcp_server.py
+models.py
+pyproject.toml
+README.md
+</directory_structure>
+
+<files>
+This section contains the contents of the repository's files.
+
+<file path="sql/schema.sql">
+CREATE SCHEMA IF NOT EXISTS adapter_b;
+CREATE TABLE IF NOT EXISTS adapter_b.requests (
+    dialog_id TEXT NOT NULL,
+    request_id TEXT NOT NULL,
+    task_id TEXT NOT NULL,
+    payload_hash TEXT NOT NULL,
+    status TEXT NOT NULL CHECK (status IN ('PROCESSING', 'COMPLETED', 'FAILED')),
+    result_data JSONB,
+    error_message TEXT,
+    attempt_count INT NOT NULL DEFAULT 1,
+    claimed_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (dialog_id, request_id)
+);
+CREATE TABLE IF NOT EXISTS adapter_b.effects (
+    effect_id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    dialog_id TEXT NOT NULL,
+    request_id TEXT NOT NULL,
+    effect_type TEXT NOT NULL,
+    effect_data JSONB NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    UNIQUE (dialog_id, request_id),
+    FOREIGN KEY (dialog_id, request_id)
+        REFERENCES adapter_b.requests(dialog_id, request_id)
+);
+CREATE TABLE IF NOT EXISTS adapter_b.dialog_events (
+    event_id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    dialog_id TEXT NOT NULL,
+    request_id TEXT NOT NULL,
+    event_type TEXT NOT NULL,
+    message TEXT,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+</file>
+
+<file path="worker/__init__.py">
+
+</file>
+
+<file path="worker/factory.py">
+def get_worker()
+⋮----
+mode = os.environ.get("AGENT_MODE", "stub")
+</file>
+
+<file path="worker/gemini_worker.py">
+call_count = 0
+⋮----
+def reset_call_count() -> None
+⋮----
+def run(payload: dict) -> dict
+⋮----
+delay_ms = payload.get("delay_ms", 0)
+</file>
+
+<file path="worker/gemini.py">
+def run(payload: dict) -> dict
+⋮----
+model = os.environ.get("LLM_MODEL") or os.environ["GEMINI_MODEL"]
+timeout_ms = round(float(os.environ.get("LLM_TIMEOUT_SECONDS", "8")) * 1000)
+⋮----
+prompt = (
+options = types.HttpOptions(
+⋮----
+response = client.models.generate_content(model=model, contents=prompt)
+⋮----
+note = " ".join((response.text or "").split())
+</file>
+
+<file path="worker/stub.py">
+call_count = 0
+⋮----
+def reset_call_count() -> None
+⋮----
+def run(payload: dict) -> dict
+⋮----
+delay_ms = payload.get("delay_ms",0)
+⋮----
+def pick_greeting()
+⋮----
+mode = os.environ.get("GREET_MODE", "polite")
+</file>
+
+<file path=".gitignore">
+.idea/
+.env
+</file>
+
+<file path=".gitkeep">
+
+</file>
+
+<file path=".python-version">
+3.11
+</file>
+
+<file path="core.py">
+LOGGER = logging.getLogger(__name__)
+STALE_CLAIM_SECONDS = "STALE_CLAIM_SECONDS"
+DEFAULT_STALE_CLAIM_SECONDS = 90.0
+⋮----
+RequestRow = tuple[Any, ...]
+⋮----
+class DropResponse(Exception)
+⋮----
+def _payload_hash(payload: dict[str, Any]) -> str
+⋮----
+canonical = json.dumps(
+⋮----
+def _stale_claim_seconds() -> float
+⋮----
+value = os.environ.get(STALE_CLAIM_SECONDS)
+⋮----
+seconds = float(value)
+⋮----
+payload_mismatch = False
+⋮----
+claimed = connection.execute(
+⋮----
+existing: RequestRow | None = connection.execute(
+⋮----
+existing_hash = existing[3]
+existing_status = existing[4]
+⋮----
+payload_mismatch = True
+⋮----
+takeover = connection.execute(
+⋮----
+completed = connection.execute(
+⋮----
+def _fail_request(request: RequestModel, error_message: str, attempt: int) -> bool
+⋮----
+failed = connection.execute(
+⋮----
+def _stored_response(request: RequestModel) -> ResponseModel
+⋮----
+row = connection.execute(
+⋮----
+payload_hash = _payload_hash(request.payload)
+⋮----
+worker = get_worker()
+⋮----
+result = worker.run(request.payload)
+⋮----
+error_message = str(exc)
+</file>
+
+<file path="db.py">
+LOGGER = logging.getLogger(__name__)
+SCHEMA_PATH = Path(__file__).parent / "sql" / "schema.sql"
+⋮----
+_pool: ConnectionPool[Connection] | None = None
+⋮----
+FAULT_INJECTION = os.environ.get("FAULT_INJECTION", "false").lower() == "true"
+STALE_CLAIM_SECONDS = float(os.environ.get("STALE_CLAIM_SECONDS", "10"))
+⋮----
+def _database_url() -> str
+⋮----
+database_url = os.environ.get("DATABASE_URL")
+⋮----
+def open_pool() -> None
+⋮----
+_pool = ConnectionPool(
+⋮----
+def close_pool() -> None
+⋮----
+_pool = None
+⋮----
+def _get_pool() -> ConnectionPool[Connection]
+⋮----
+@contextmanager
+def transaction() -> Iterator[Connection]
+⋮----
+pool = _get_pool()
+⋮----
+def init_schema() -> None
+⋮----
+schema_sql = SCHEMA_PATH.read_text(encoding="utf-8")
+⋮----
+def recover_stale_claims(stale_claim_seconds: float) -> int
+⋮----
+rows = connection.execute(
+⋮----
+def initialize() -> None
+</file>
+
+<file path="faults.py">
+FAULT_HEADER = "X-Fault"
+DROP_RESPONSE = "drop-response"
+CRASH_BEFORE = "crash-before"
+CRASH_DURING = "crash-during"
+DELAY_PREFIX = "delay="
+_DELAY_PATTERN = re.compile(r"^delay=(\d+)$")
+⋮----
+@dataclass(frozen=True)
+class Fault
+⋮----
+"""Validated fault instruction passed from the HTTP door to the core."""
+⋮----
+action: str
+delay_ms: int = 0
+⋮----
+def parse_fault(value: str | None, enabled: bool) -> Fault | None
+⋮----
+"""Parse the fault header only when fault injection is explicitly enabled."""
+⋮----
+match = _DELAY_PATTERN.fullmatch(value)
+</file>
+
+<file path="gemini_spike.py">
+gemini_model = os.environ["GEMINI_MODEL"]
+⋮----
+client = genai.Client()
+prompt = (
+⋮----
+started_at = perf_counter()
+response = client.models.generate_content(
+elapsed = perf_counter() - started_at
+</file>
+
+<file path="main.py">
+current: dict = {}
+⋮----
+async def mcp_gateway(scope, receive, send)
+⋮----
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]
+⋮----
+server = build_mcp()
+⋮----
+app = FastAPI(lifespan=lifespan)
+⋮----
+@app.get("/")
+def read_root()
+⋮----
+@app.get("/healthz")
+def health_check()
+⋮----
+@app.post("/v1/requests", response_model=ResponseModel)
+def handle_request(request: RequestModel, x_fault: str | None = Header(default=None))
+⋮----
+fault = parse_fault(
+</file>
+
+<file path="mcp_server.py">
+def build_mcp() -> MCPServer
+⋮----
+server = MCPServer("adapter-b")
+⋮----
+@server.tool()
+    def ping(message: str) -> str
+⋮----
+@server.tool()
+    def execute_request(dialog_id:str ,task_id:str ,request_id:str ,payload: dict[str, Any],metadata: Optional[dict] = None) -> dict
+⋮----
+"""Execute a request using the MCP server"""
+request = {
+validated_request = RequestModel.model_validate(request)
+response = process_request(validated_request)
+</file>
+
+<file path="models.py">
+class StatusEnum(str, enum.Enum)
+⋮----
+COMPLETED = "COMPLETED"
+IN_PROGRESS = "IN_PROGRESS"
+FAILED = "FAILED"
+⋮----
+class RequestModel(BaseModel)
+⋮----
+dialog_id:str = Field(min_length=1)
+task_id:str = Field(min_length=1)
+request_id:str = Field(min_length=1)
+payload: dict[str, Any] = Field(min_length=1)
+metadata: Optional[dict] = None
+model_config = ConfigDict(extra="forbid")
+⋮----
+class ResponseModel(BaseModel)
+⋮----
+dialog_id: str = Field(min_length=1)
+task_id: str = Field(min_length=1)
+request_id: str = Field(min_length=1)
+status: StatusEnum
+result: Optional[dict] = None
+duplicate: bool
+message: Optional[str] = None
+</file>
+
+<file path="pyproject.toml">
+[project]
+name = "adapter-b-fastapi"
+version = "0.1.0"
+description = "Add your description here"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.161.1",
+    "mcp>=2.3.0",
+    "psycopg[binary,pool]>=3.3.6",
+    "python-dotenv>=1.2.4",
+    "uvicorn>=0.54.0",
+]
+
+[dependency-groups]
+dev = [
+    "google-genai>=3.6.1",
+    "httpx2>=2.16.0",
+    "pytest>=9.2.0",
+]
+</file>
+
+<file path="README.md">
+Adapter B
+</file>
+
+</files>

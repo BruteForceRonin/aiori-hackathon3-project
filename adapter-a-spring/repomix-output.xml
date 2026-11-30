@@ -1,0 +1,1106 @@
+This file is a merged representation of a subset of the codebase, containing files not matching ignore patterns, combined into a single document by Repomix.
+The content has been processed where comments have been removed, empty lines have been removed, content has been compressed (code blocks are separated by ⋮---- delimiter).
+
+<file_summary>
+This section contains a summary of this file.
+
+<purpose>
+This file contains a packed representation of a subset of the repository's contents that is considered the most important context.
+It is designed to be easily consumable by AI systems for analysis, code review,
+or other automated processes.
+</purpose>
+
+<file_format>
+The content is organized as follows:
+1. This summary section
+2. Repository information
+3. Directory structure
+4. Repository files (if enabled)
+5. Multiple file entries, each consisting of:
+  - File path as an attribute
+  - Full contents of the file
+</file_format>
+
+<usage_guidelines>
+- This file should be treated as read-only. Any changes should be made to the
+  original repository files, not this packed version.
+- When processing this file, use the file path to distinguish
+  between different files in the repository.
+- Be aware that this file may contain sensitive information. Handle it with
+  the same level of security as you would the original repository.
+</usage_guidelines>
+
+<notes>
+- Some files may have been excluded based on .gitignore rules and Repomix's configuration
+- Binary files are not included in this packed representation. Please refer to the Repository Structure section for a complete list of file paths, including binary files
+- Files matching these patterns are excluded: /*.test.*, /*.spec.*, **/tests/**, **/*.config.*
+- Files matching patterns in .gitignore are excluded
+- Files matching default ignore patterns are excluded
+- Code comments have been removed from supported file types
+- Empty lines have been removed from all files
+- Content has been compressed - code blocks are separated by ⋮---- delimiter
+- Files are sorted by Git change count (files with more changes are at the bottom)
+</notes>
+
+</file_summary>
+
+<directory_structure>
+.mvn/
+  wrapper/
+    maven-wrapper.properties
+src/
+  main/
+    java/
+      com/
+        adapteraspring/
+          b/
+            BRejectedException.java
+            BRequest.java
+            BResponse.java
+            BRestClient.java
+            BTransientException.java
+            BTransport.java
+          config/
+            AdapterConfiguration.java
+            BProperties.java
+            Jackson3JsonFormatMapper.java
+            OpenApiConfiguration.java
+            RetryProperties.java
+          controller/
+            ApiExceptionHandler.java
+            TaskController.java
+          dto/
+            CreateTaskRequest.java
+            TaskResponse.java
+          entity/
+            DialogEvents.java
+            Tasks.java
+          enumerates/
+            StateEnum.java
+          exception/
+            IllegalStateTransitionException.java
+            InvalidPayloadException.java
+          json/
+            CanonicalJson.java
+          planner/
+            GeminiSpikeRunner.java
+            LlmPlanner.java
+            McpSpikeRunner.java
+            PassthroughPlanner.java
+            Planner.java
+            PlannerConfiguration.java
+          repository/
+            DialogEventRepository.java
+            TaskRepository.java
+          service/
+            TaskDispatcher.java
+            TaskPoller.java
+            TaskRecovery.java
+            TaskService.java
+            TaskWriter.java
+          state/
+            TaskTransitions.java
+          validation/
+            PayloadValidator.java
+          AdapterASpringApplication.java
+    resources/
+      db/
+        migration/
+          V1__create_adapter_a_tables.sql
+          V2__add_result_and_transport.sql
+      application.properties
+  test/
+    java/
+      com/
+        adapteraspring/
+          json/
+            CanonicalJsonTest.java
+          state/
+            TaskTransitionsTest.java
+          testsupport/
+            FakeBServer.java
+          validation/
+            PayloadValidatorTest.java
+          AdapterASpringApplicationTests.java
+          FakeBIntegrationTest.java
+.gitattributes
+.gitkeep
+mvnw
+mvnw.cmd
+pom.xml
+</directory_structure>
+
+<files>
+This section contains the contents of the repository's files.
+
+<file path=".mvn/wrapper/maven-wrapper.properties">
+wrapperVersion=3.3.4
+distributionType=only-script
+distributionUrl=https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.10.0/apache-maven-3.10.0-bin.zip
+</file>
+
+<file path="src/main/java/com/adapteraspring/b/BRejectedException.java">
+package com.adapteraspring.b;
+⋮----
+public class BRejectedException extends Exception {
+private final int statusCode;
+private final String bodyExcerpt;
+⋮----
+public BRejectedException(int statusCode, String bodyExcerpt) {
+⋮----
+public int getStatusCode() { return statusCode; }
+public String getBodyExcerpt() { return bodyExcerpt; }
+</file>
+
+<file path="src/main/java/com/adapteraspring/b/BRequest.java">
+package com.adapteraspring.b;
+⋮----
+import com.fasterxml.jackson.annotation.JsonProperty;
+import tools.jackson.databind.JsonNode;
+⋮----
+import java.util.UUID;
+⋮----
+public static BRequest of(UUID dialogId, UUID taskId, UUID requestId, JsonNode payload) {
+</file>
+
+<file path="src/main/java/com/adapteraspring/b/BResponse.java">
+package com.adapteraspring.b;
+⋮----
+import tools.jackson.databind.JsonNode;
+</file>
+
+<file path="src/main/java/com/adapteraspring/b/BRestClient.java">
+package com.adapteraspring.b;
+⋮----
+import com.adapteraspring.config.BProperties;
+import org.springframework.http.client.JdkClientHttpRequestFactory;
+import org.springframework.stereotype.Component;
+import org.springframework.web.client.RestClient;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+⋮----
+import java.net.http.HttpClient;
+import java.time.Duration;
+⋮----
+public class BRestClient implements BTransport {
+private final RestClient client;
+private final JsonMapper mapper = JsonMapper.builder().build();
+⋮----
+public BRestClient(BProperties properties) {
+⋮----
+public BResponse send(BRequest request, String faultHeader) throws BTransientException, BRejectedException {
+⋮----
+private static String excerpt(String body) {
+</file>
+
+<file path="src/main/java/com/adapteraspring/b/BTransientException.java">
+package com.adapteraspring.b;
+⋮----
+public class BTransientException extends Exception {
+public BTransientException(String message, Throwable cause) { super(message, cause); }
+public BTransientException(String message) { super(message); }
+</file>
+
+<file path="src/main/java/com/adapteraspring/b/BTransport.java">
+package com.adapteraspring.b;
+⋮----
+public interface BTransport {
+BResponse send(BRequest request, String faultHeader) throws BTransientException, BRejectedException;
+</file>
+
+<file path="src/main/java/com/adapteraspring/config/AdapterConfiguration.java">
+package com.adapteraspring.config;
+⋮----
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.scheduling.annotation.EnableScheduling;
+⋮----
+public class AdapterConfiguration {
+</file>
+
+<file path="src/main/java/com/adapteraspring/config/BProperties.java">
+package com.adapteraspring.config;
+⋮----
+import org.springframework.boot.context.properties.ConfigurationProperties;
+⋮----
+public class BProperties {
+private String baseUrl = "http://localhost:8000";
+private int connectTimeoutMs = 2000;
+private int readTimeoutMs = 5000;
+⋮----
+public String getBaseUrl() { return baseUrl; }
+public void setBaseUrl(String baseUrl) { this.baseUrl = baseUrl; }
+public int getConnectTimeoutMs() { return connectTimeoutMs; }
+public void setConnectTimeoutMs(int connectTimeoutMs) { this.connectTimeoutMs = connectTimeoutMs; }
+public int getReadTimeoutMs() { return readTimeoutMs; }
+public void setReadTimeoutMs(int readTimeoutMs) { this.readTimeoutMs = readTimeoutMs; }
+</file>
+
+<file path="src/main/java/com/adapteraspring/config/Jackson3JsonFormatMapper.java">
+package com.adapteraspring.config;
+⋮----
+import org.hibernate.type.descriptor.WrapperOptions;
+import org.hibernate.type.descriptor.java.JavaType;
+import org.hibernate.type.format.FormatMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+⋮----
+public class Jackson3JsonFormatMapper implements FormatMapper {
+private final JsonMapper mapper = JsonMapper.builder().build();
+⋮----
+public <T> T fromString(CharSequence source, JavaType<T> javaType, WrapperOptions options) {
+⋮----
+public <T> String toString(T value, JavaType<T> javaType, WrapperOptions options) {
+⋮----
+private static void requireJsonNode(JavaType<?> javaType) {
+</file>
+
+<file path="src/main/java/com/adapteraspring/config/OpenApiConfiguration.java">
+package com.adapteraspring.config;
+⋮----
+import io.swagger.v3.oas.models.OpenAPI;
+import io.swagger.v3.oas.models.info.Info;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+⋮----
+public class OpenApiConfiguration {
+⋮----
+public OpenAPI adapterAOpenAPI() {
+</file>
+
+<file path="src/main/java/com/adapteraspring/config/RetryProperties.java">
+package com.adapteraspring.config;
+⋮----
+import org.springframework.boot.context.properties.ConfigurationProperties;
+⋮----
+public class RetryProperties {
+private long backoffMs = 3000;
+private int maxAttempts = 15;
+private long pollIntervalMs = 1000;
+⋮----
+public long getBackoffMs() { return backoffMs; }
+public void setBackoffMs(long backoffMs) { this.backoffMs = backoffMs; }
+public int getMaxAttempts() { return maxAttempts; }
+public void setMaxAttempts(int maxAttempts) { this.maxAttempts = maxAttempts; }
+public long getPollIntervalMs() { return pollIntervalMs; }
+public void setPollIntervalMs(long pollIntervalMs) { this.pollIntervalMs = pollIntervalMs; }
+</file>
+
+<file path="src/main/java/com/adapteraspring/controller/ApiExceptionHandler.java">
+package com.adapteraspring.controller;
+⋮----
+import com.adapteraspring.exception.InvalidPayloadException;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+⋮----
+import java.util.Map;
+⋮----
+public class ApiExceptionHandler {
+⋮----
+public Map<String, String> invalidPayload(InvalidPayloadException exception) {
+⋮----
+public Map<String, String> validationError() {
+</file>
+
+<file path="src/main/java/com/adapteraspring/controller/TaskController.java">
+package com.adapteraspring.controller;
+⋮----
+import com.adapteraspring.dto.CreateTaskRequest;
+import com.adapteraspring.dto.TaskResponse;
+import com.adapteraspring.service.TaskService;
+import jakarta.validation.Valid;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.RequestHeader;
+⋮----
+import java.util.UUID;
+⋮----
+public class TaskController {
+private final TaskService taskService;
+⋮----
+public TaskController(TaskService taskService) {
+⋮----
+public TaskResponse create(@Valid @RequestBody CreateTaskRequest request,
+⋮----
+public TaskResponse get(@PathVariable UUID taskId) {
+</file>
+
+<file path="src/main/java/com/adapteraspring/dto/CreateTaskRequest.java">
+package com.adapteraspring.dto;
+⋮----
+import com.fasterxml.jackson.annotation.JsonProperty;
+import jakarta.validation.constraints.NotNull;
+import tools.jackson.databind.JsonNode;
+</file>
+
+<file path="src/main/java/com/adapteraspring/dto/TaskResponse.java">
+package com.adapteraspring.dto;
+⋮----
+import com.adapteraspring.entity.Tasks;
+import com.adapteraspring.enumerates.StateEnum;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import tools.jackson.databind.JsonNode;
+⋮----
+import java.time.Instant;
+import java.util.UUID;
+⋮----
+public static TaskResponse from(Tasks task) {
+</file>
+
+<file path="src/main/java/com/adapteraspring/entity/DialogEvents.java">
+package com.adapteraspring.entity;
+⋮----
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import org.hibernate.annotations.CreationTimestamp;
+⋮----
+import java.time.Instant;
+import java.util.UUID;
+⋮----
+public class DialogEvents {
+⋮----
+private Long eventId;
+⋮----
+private UUID taskId;
+⋮----
+private String eventType;
+⋮----
+private String message;
+⋮----
+private Integer attempt;
+⋮----
+private UUID requestId;
+⋮----
+private String transport;
+⋮----
+private Instant createdAt;
+⋮----
+protected DialogEvents() {
+⋮----
+public static DialogEvents taskCreated(UUID taskId, UUID requestId) {
+⋮----
+public static DialogEvents of(UUID taskId, UUID requestId, String type, String message, int attempt) {
+</file>
+
+<file path="src/main/java/com/adapteraspring/entity/Tasks.java">
+package com.adapteraspring.entity;
+⋮----
+import com.adapteraspring.enumerates.StateEnum;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import jakarta.persistence.Version;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.annotations.UpdateTimestamp;
+import org.hibernate.type.SqlTypes;
+import tools.jackson.databind.JsonNode;
+⋮----
+import java.time.Instant;
+import java.util.UUID;
+⋮----
+public class Tasks {
+⋮----
+private UUID taskId;
+⋮----
+private UUID dialogId;
+⋮----
+private UUID requestId;
+⋮----
+private JsonNode payload;
+⋮----
+private JsonNode result;
+⋮----
+private StateEnum state;
+⋮----
+private Integer attemptCount = 0;
+⋮----
+private String lastError;
+⋮----
+private Instant nextRetryAt;
+⋮----
+private Integer version;
+⋮----
+private Instant createdAt;
+⋮----
+private Instant updatedAt;
+⋮----
+protected Tasks() {
+⋮----
+public Tasks(UUID taskId, UUID dialogId, UUID requestId, JsonNode payload, StateEnum state) {
+⋮----
+public UUID getTaskId() {
+⋮----
+public UUID getDialogId() {
+⋮----
+public UUID getRequestId() {
+⋮----
+public JsonNode getPayload() {
+⋮----
+public JsonNode getResult() {
+⋮----
+public Integer getAttemptCount() {
+⋮----
+public String getLastError() {
+⋮----
+public StateEnum getState() {
+⋮----
+public Instant getCreatedAt() {
+⋮----
+public Instant getUpdatedAt() {
+⋮----
+public Integer getVersion() {
+⋮----
+public Instant getNextRetryAt() {
+⋮----
+public void markInProgress() { state = StateEnum.IN_PROGRESS; attemptCount++; nextRetryAt = null; }
+public void complete(JsonNode result) { state = StateEnum.COMPLETED; this.result = result; lastError = null; nextRetryAt = null; }
+public void fail(String error) { state = StateEnum.FAILED; lastError = error; nextRetryAt = null; }
+public void interrupt(String error, Instant retryAt) { state = StateEnum.INTERRUPTED; lastError = error; nextRetryAt = retryAt; }
+</file>
+
+<file path="src/main/java/com/adapteraspring/enumerates/StateEnum.java">
+package com.adapteraspring.enumerates;
+</file>
+
+<file path="src/main/java/com/adapteraspring/exception/IllegalStateTransitionException.java">
+package com.adapteraspring.exception;
+⋮----
+import com.adapteraspring.enumerates.StateEnum;
+⋮----
+public class IllegalStateTransitionException extends RuntimeException {
+public IllegalStateTransitionException(StateEnum from, StateEnum to) {
+</file>
+
+<file path="src/main/java/com/adapteraspring/exception/InvalidPayloadException.java">
+package com.adapteraspring.exception;
+⋮----
+public class InvalidPayloadException extends RuntimeException {
+public InvalidPayloadException(String message) {
+</file>
+
+<file path="src/main/java/com/adapteraspring/json/CanonicalJson.java">
+package com.adapteraspring.json;
+⋮----
+import tools.jackson.databind.JsonNode;
+⋮----
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.Comparator;
+import java.util.HexFormat;
+import java.util.Map;
+⋮----
+public final class CanonicalJson {
+private CanonicalJson() {
+⋮----
+public static String canonicalize(JsonNode node) {
+⋮----
+public static String sha256Hex(String value) {
+⋮----
+private static void append(JsonNode node, StringBuilder output) {
+⋮----
+private static void appendString(String value, StringBuilder output) {
+</file>
+
+<file path="src/main/java/com/adapteraspring/planner/GeminiSpikeRunner.java">
+package com.adapteraspring.planner;
+⋮----
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.boot.ApplicationArguments;
+import org.springframework.boot.ApplicationRunner;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.stereotype.Component;
+⋮----
+public class GeminiSpikeRunner implements ApplicationRunner{
+⋮----
+private static final Logger log = LoggerFactory.getLogger(GeminiSpikeRunner.class);
+private final ChatClient chatClient;
+⋮----
+public GeminiSpikeRunner(ChatClient.Builder builder) {
+⋮----
+public void run(ApplicationArguments args) {
+</file>
+
+<file path="src/main/java/com/adapteraspring/planner/LlmPlanner.java">
+package com.adapteraspring.planner;
+⋮----
+import com.adapteraspring.exception.InvalidPayloadException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.ai.chat.client.ChatClient;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+⋮----
+public class LlmPlanner implements Planner{
+private static final Logger logger = LoggerFactory.getLogger(LlmPlanner.class);
+private static final String System_Prompt = """
+⋮----
+private final ChatClient chatClient;
+private final JsonMapper jsonMapper;
+⋮----
+public LlmPlanner(ChatClient.Builder chatClientBuilder) {
+⋮----
+public JsonNode plan(JsonNode payload) {
+⋮----
+private String extractInstruction (JsonNode payload){
+⋮----
+private String cleanJson (String text)
+</file>
+
+<file path="src/main/java/com/adapteraspring/planner/McpSpikeRunner.java">
+package com.adapteraspring.planner;
+⋮----
+import org.springframework.beans.factory.annotation.Value;
+import io.modelcontextprotocol.client.McpClient;
+import io.modelcontextprotocol.client.McpSyncClient;
+import io.modelcontextprotocol.client.transport.HttpClientStreamableHttpTransport;
+import io.modelcontextprotocol.spec.McpClientTransport;
+import io.modelcontextprotocol.spec.McpSchema;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.boot.ApplicationArguments;
+import org.springframework.boot.ApplicationRunner;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.stereotype.Component;
+⋮----
+import java.time.Duration;
+import java.util.Map;
+⋮----
+public class McpSpikeRunner implements ApplicationRunner {
+private static final Logger log = LoggerFactory.getLogger(McpSpikeRunner.class);
+⋮----
+private String bMcpUrl;
+⋮----
+public void run(ApplicationArguments args) throws Exception {
+</file>
+
+<file path="src/main/java/com/adapteraspring/planner/PassthroughPlanner.java">
+package com.adapteraspring.planner;
+⋮----
+import tools.jackson.databind.JsonNode;
+⋮----
+public class PassthroughPlanner implements Planner {
+⋮----
+public JsonNode plan(JsonNode payload) {
+</file>
+
+<file path="src/main/java/com/adapteraspring/planner/Planner.java">
+package com.adapteraspring.planner;
+⋮----
+import tools.jackson.databind.JsonNode;
+⋮----
+public interface Planner {
+JsonNode plan(JsonNode payload);
+</file>
+
+<file path="src/main/java/com/adapteraspring/planner/PlannerConfiguration.java">
+package com.adapteraspring.planner;
+⋮----
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+⋮----
+public class PlannerConfiguration {
+⋮----
+Planner planner(@Value("${planner.mode:passthrough}") String mode, ObjectProvider<ChatClient.Builder> chatClientBuilderProvider) {
+</file>
+
+<file path="src/main/java/com/adapteraspring/repository/DialogEventRepository.java">
+package com.adapteraspring.repository;
+⋮----
+import com.adapteraspring.entity.DialogEvents;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+⋮----
+public interface DialogEventRepository extends JpaRepository<DialogEvents, Long> {
+</file>
+
+<file path="src/main/java/com/adapteraspring/repository/TaskRepository.java">
+package com.adapteraspring.repository;
+⋮----
+import com.adapteraspring.entity.Tasks;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+⋮----
+import java.util.UUID;
+import com.adapteraspring.enumerates.StateEnum;
+import java.time.Instant;
+import java.util.List;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+⋮----
+public interface TaskRepository extends JpaRepository<Tasks, UUID> {
+⋮----
+List<Tasks> findEligible(@Param("states") List<StateEnum> states, @Param("now") Instant now);
+⋮----
+List<Tasks> findByState(StateEnum state);
+</file>
+
+<file path="src/main/java/com/adapteraspring/service/TaskDispatcher.java">
+package com.adapteraspring.service;
+⋮----
+import com.adapteraspring.b.*;
+import com.adapteraspring.config.RetryProperties;
+import com.adapteraspring.entity.Tasks;
+import org.springframework.stereotype.Service;
+⋮----
+import java.time.Instant;
+import java.util.UUID;
+⋮----
+public class TaskDispatcher {
+private final TaskWriter taskWriter;
+private final TaskService taskService;
+private final BTransport transport;
+private final RetryProperties retryProperties;
+⋮----
+public TaskDispatcher(TaskWriter taskWriter, TaskService taskService, BTransport transport,
+⋮----
+public void attempt(UUID taskId) {
+⋮----
+private void handleResponse(Tasks task, BResponse response) {
+⋮----
+private void interruptOrFail(Tasks task, String message) {
+</file>
+
+<file path="src/main/java/com/adapteraspring/service/TaskPoller.java">
+package com.adapteraspring.service;
+⋮----
+import com.adapteraspring.config.RetryProperties;
+import com.adapteraspring.enumerates.StateEnum;
+import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Component;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+⋮----
+import java.time.Instant;
+import java.util.List;
+⋮----
+public class TaskPoller {
+private static final Logger log = LoggerFactory.getLogger(TaskPoller.class);
+private final com.adapteraspring.repository.TaskRepository taskRepository;
+private final TaskDispatcher dispatcher;
+⋮----
+public TaskPoller(com.adapteraspring.repository.TaskRepository taskRepository, TaskDispatcher dispatcher,
+⋮----
+public void poll() {
+</file>
+
+<file path="src/main/java/com/adapteraspring/service/TaskRecovery.java">
+package com.adapteraspring.service;
+⋮----
+import org.springframework.context.event.EventListener;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.stereotype.Component;
+⋮----
+public class TaskRecovery {
+private final TaskWriter taskWriter;
+⋮----
+public TaskRecovery(TaskWriter taskWriter) {
+⋮----
+public void recoverAfterRestart() {
+</file>
+
+<file path="src/main/java/com/adapteraspring/service/TaskService.java">
+package com.adapteraspring.service;
+⋮----
+import com.adapteraspring.dto.TaskResponse;
+import com.adapteraspring.entity.Tasks;
+import com.adapteraspring.planner.Planner;
+import com.adapteraspring.validation.PayloadValidator;
+import org.springframework.stereotype.Service;
+import org.springframework.beans.factory.annotation.Value;
+import tools.jackson.databind.JsonNode;
+⋮----
+import java.util.UUID;
+⋮----
+public class TaskService {
+private final Planner planner;
+private final PayloadValidator payloadValidator;
+private final TaskWriter taskWriter;
+private final boolean faultInjection;
+⋮----
+public TaskService(Planner planner, PayloadValidator payloadValidator, TaskWriter taskWriter,
+⋮----
+public TaskResponse create(JsonNode payload, String faultHeader) {
+⋮----
+public TaskResponse get(UUID taskId) {
+⋮----
+private final java.util.concurrent.ConcurrentMap<UUID, String> pendingFaults =
+⋮----
+public String takeFault(UUID taskId) { return pendingFaults.remove(taskId); }
+</file>
+
+<file path="src/main/java/com/adapteraspring/service/TaskWriter.java">
+package com.adapteraspring.service;
+⋮----
+import com.adapteraspring.entity.DialogEvents;
+import com.adapteraspring.entity.Tasks;
+import com.adapteraspring.repository.DialogEventRepository;
+import com.adapteraspring.repository.TaskRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.JsonNode;
+⋮----
+import java.util.UUID;
+import com.adapteraspring.enumerates.StateEnum;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+⋮----
+public class TaskWriter {
+private final TaskRepository taskRepository;
+private final DialogEventRepository dialogEventRepository;
+⋮----
+public TaskWriter(TaskRepository taskRepository, DialogEventRepository dialogEventRepository) {
+⋮----
+public Tasks saveNew(UUID taskId, UUID dialogId, UUID requestId, JsonNode payload) {
+⋮----
+public Tasks find(UUID taskId) {
+⋮----
+public Tasks beginAttempt(UUID taskId) {
+⋮----
+public void applyCompleted(UUID taskId, JsonNode result, boolean duplicate) {
+⋮----
+public void applyFailed(UUID taskId, String message) {
+⋮----
+public void applyInterrupted(UUID taskId, String message, java.time.Instant retryAt, String eventType) {
+⋮----
+public void recoverInProgress() {
+</file>
+
+<file path="src/main/java/com/adapteraspring/state/TaskTransitions.java">
+package com.adapteraspring.state;
+⋮----
+import com.adapteraspring.enumerates.StateEnum;
+import com.adapteraspring.exception.IllegalStateTransitionException;
+⋮----
+import java.util.EnumMap;
+import java.util.EnumSet;
+import java.util.Map;
+import java.util.Set;
+⋮----
+public final class TaskTransitions {
+private static final Map<StateEnum, Set<StateEnum>> ALLOWED = new EnumMap<>(StateEnum.class);
+⋮----
+private TaskTransitions() {
+⋮----
+public static boolean canTransition(StateEnum from, StateEnum to) {
+⋮----
+public static void requireTransition(StateEnum from, StateEnum to) {
+</file>
+
+<file path="src/main/java/com/adapteraspring/validation/PayloadValidator.java">
+package com.adapteraspring.validation;
+⋮----
+import com.adapteraspring.exception.InvalidPayloadException;
+import org.springframework.stereotype.Component;
+import tools.jackson.databind.JsonNode;
+⋮----
+import java.util.Map;
+⋮----
+public class PayloadValidator {
+public void validate(JsonNode payload) {
+⋮----
+private void requireKeys(JsonNode node, String... expected) {
+</file>
+
+<file path="src/main/java/com/adapteraspring/AdapterASpringApplication.java">
+package com.adapteraspring;
+⋮----
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+⋮----
+public class AdapterASpringApplication {
+⋮----
+public static void main(String[] args) {
+</file>
+
+<file path="src/main/resources/db/migration/V1__create_adapter_a_tables.sql">
+CREATE TABLE tasks(
+                         task_id          uuid PRIMARY KEY,
+                         dialog_id        uuid UNIQUE NOT NULL,
+                         payload          jsonb NOT NULL,
+                         attempt_count    integer NOT NULL DEFAULT 0,
+                         last_error       text,
+                         state            text NOT NULL check ( state in ('CREATED', 'INTERRUPTED', 'IN_PROGRESS', 'COMPLETED', 'FAILED')),
+                         created_at       timestamptz NOT NULL DEFAULT now(),
+                         updated_at       timestamptz NOT NULL DEFAULT now(),
+                         version          integer NOT NULL DEFAULT 0,
+                         next_retry_at    timestamptz,
+                         request_id       uuid UNIQUE NOT NULL
+);
+CREATE TABLE dialog_events(
+                            event_id         bigint generated always as identity PRIMARY KEY,
+                            task_id          uuid NOT NULL REFERENCES tasks(task_id),
+                            event_type       text NOT NULL,
+                            message          text,
+                            attempt          integer NOT NULL,
+                            request_id       uuid NOT NULL,
+                            created_at       timestamptz NOT NULL DEFAULT now()
+);
+</file>
+
+<file path="src/main/resources/db/migration/V2__add_result_and_transport.sql">
+ALTER TABLE tasks
+    ADD COLUMN result jsonb;
+ALTER TABLE dialog_events
+    ADD COLUMN transport text;
+</file>
+
+<file path="src/main/resources/application.properties">
+spring.application.name=adapter-a-spring
+spring.datasource.url=jdbc:postgresql://localhost:5432/${DB_NAME:dummydb}?currentSchema=adapter_a
+spring.datasource.username=${DB_USER:dummyuser}
+spring.datasource.password=${DB_PASSWORD:changeme}
+spring.datasource.driver-class-name=org.postgresql.Driver
+spring.jpa.hibernate.ddl-auto=validate
+spring.flyway.schemas=adapter_a
+spring.devtools.restart.enabled=false
+spring.jpa.properties.hibernate.type.json_format_mapper=com.adapteraspring.config.Jackson3JsonFormatMapper
+spring.ai.google.genai.api-key=${GEMINI_API_KEY}
+spring.ai.model.chat=none
+gemini.spike.enabled=true
+spring.ai.google.genai.chat.model=gemini-2.5-flash
+#mcp.spike.enabled=true
+#b.mcp-url=http://localhost:8000/mcp/
+</file>
+
+<file path="src/test/java/com/adapteraspring/json/CanonicalJsonTest.java">
+package com.adapteraspring.json;
+⋮----
+import org.junit.jupiter.api.Test;
+import tools.jackson.databind.json.JsonMapper;
+⋮----
+import static org.junit.jupiter.api.Assertions.assertEquals;
+⋮----
+class CanonicalJsonTest {
+private final JsonMapper mapper = JsonMapper.builder().build();
+⋮----
+void sortsKeysAndRemovesWhitespace() {
+⋮----
+void matchesRecordOrderHash() {
+⋮----
+void jsonRoundTripPreservesCanonicalInteger() {
+</file>
+
+<file path="src/test/java/com/adapteraspring/state/TaskTransitionsTest.java">
+package com.adapteraspring.state;
+⋮----
+import com.adapteraspring.enumerates.StateEnum;
+import com.adapteraspring.exception.IllegalStateTransitionException;
+import org.junit.jupiter.api.Test;
+⋮----
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+⋮----
+class TaskTransitionsTest {
+⋮----
+void acceptsEveryLegalTransition() {
+⋮----
+void rejectsIllegalAndTerminalTransitions() {
+⋮----
+void requireAcceptsLegalTransition() {
+</file>
+
+<file path="src/test/java/com/adapteraspring/testsupport/FakeBServer.java">
+package com.adapteraspring.testsupport;
+⋮----
+import com.adapteraspring.json.CanonicalJson;
+import com.sun.net.httpserver.HttpExchange;
+import com.sun.net.httpserver.HttpServer;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+⋮----
+import java.io.IOException;
+import java.io.OutputStream;
+import java.net.InetSocketAddress;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicInteger;
+⋮----
+public final class FakeBServer {
+private final JsonMapper mapper = JsonMapper.builder().build();
+private final Map<String, Claim> claims = new ConcurrentHashMap<>();
+private final Map<String, AtomicInteger> effects = new ConcurrentHashMap<>();
+private final AtomicInteger workerCalls = new AtomicInteger();
+private final int staleSeconds;
+private final int requestedPort;
+private volatile HttpServer server;
+⋮----
+public FakeBServer() {
+⋮----
+public FakeBServer(int staleSeconds) {
+⋮----
+public FakeBServer(int staleSeconds, int port) {
+⋮----
+public synchronized void start() throws IOException {
+⋮----
+public synchronized void stop() {
+⋮----
+public synchronized void restart() throws IOException {
+⋮----
+public String baseUrl() {
+⋮----
+public int effectsCount(UUID dialogId, UUID requestId) {
+⋮----
+public int claimedCount(UUID dialogId, UUID requestId) {
+⋮----
+public int workerCalls() {
+⋮----
+private void handleHealth(HttpExchange exchange) throws IOException {
+⋮----
+private void handleRequest(HttpExchange exchange) throws IOException {
+⋮----
+private boolean validRequest(JsonNode request) {
+⋮----
+private String response(JsonNode request, Claim claim, boolean duplicate) {
+⋮----
+private static String key(UUID dialogId, UUID requestId) {
+⋮----
+private static int count(Map<String, AtomicInteger> map, String key) {
+⋮----
+private static void sleep(long millis) {
+⋮----
+private static void close(HttpExchange exchange) throws IOException {
+⋮----
+private static void send(HttpExchange exchange, int status, String body) throws IOException {
+⋮----
+private static final class Claim {
+private final String hash;
+private final AtomicInteger claims = new AtomicInteger();
+private volatile Status status;
+private volatile long claimedAt = System.currentTimeMillis();
+private volatile JsonNode result;
+⋮----
+private Claim(String hash) {
+</file>
+
+<file path="src/test/java/com/adapteraspring/validation/PayloadValidatorTest.java">
+package com.adapteraspring.validation;
+⋮----
+import com.adapteraspring.exception.InvalidPayloadException;
+import org.junit.jupiter.api.Test;
+import tools.jackson.databind.json.JsonMapper;
+⋮----
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+⋮----
+class PayloadValidatorTest {
+private final PayloadValidator validator = new PayloadValidator();
+private final JsonMapper mapper = JsonMapper.builder().build();
+⋮----
+void acceptsValidPayload() {
+⋮----
+void rejectsExtraKey() {
+⋮----
+void rejectsZeroQuantity() {
+⋮----
+void rejectsDecimalQuantity() {
+⋮----
+void rejectsMissingRequiredKey() {
+</file>
+
+<file path="src/test/java/com/adapteraspring/AdapterASpringApplicationTests.java">
+package com.adapteraspring;
+⋮----
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
+⋮----
+class AdapterASpringApplicationTests {
+⋮----
+void contextLoads() {
+</file>
+
+<file path="src/test/java/com/adapteraspring/FakeBIntegrationTest.java">
+package com.adapteraspring;
+⋮----
+import com.adapteraspring.dto.TaskResponse;
+import com.adapteraspring.enumerates.StateEnum;
+import com.adapteraspring.repository.DialogEventRepository;
+import com.adapteraspring.repository.TaskRepository;
+import com.adapteraspring.service.TaskService;
+import com.adapteraspring.testsupport.FakeBServer;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import tools.jackson.databind.json.JsonMapper;
+⋮----
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Duration;
+import java.time.Instant;
+⋮----
+import static org.junit.jupiter.api.Assertions.assertEquals;
+⋮----
+class FakeBIntegrationTest {
+private static final FakeBServer FAKE_B = new FakeBServer(1, 18181);
+private static final JsonMapper MAPPER = JsonMapper.builder().build();
+⋮----
+private TaskService taskService;
+⋮----
+private TaskRepository taskRepository;
+⋮----
+private DialogEventRepository dialogEventRepository;
+⋮----
+static void properties(DynamicPropertyRegistry registry) {
+⋮----
+static void startFakeB() throws Exception {
+⋮----
+static void stopFakeB() {
+⋮----
+void clearDatabase() {
+⋮----
+void stoppedBThenStartedCompletes() throws Exception {
+⋮----
+void crashDuringEventuallyTakesOver() throws Exception {
+⋮----
+void droppedResponseReplaysDuplicate() throws Exception {
+⋮----
+void delayedWorkerCompletesWithoutDuplicateEffect() throws Exception {
+⋮----
+private TaskResponse await(java.util.UUID taskId) throws Exception {
+⋮----
+private static tools.jackson.databind.JsonNode payload() {
+⋮----
+private static void writeResult(String name, String failure, TaskResponse response) throws Exception {
+</file>
+</files>
+
+
+
+

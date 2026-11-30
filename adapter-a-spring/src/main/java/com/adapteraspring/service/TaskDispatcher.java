@@ -3,6 +3,7 @@ package com.adapteraspring.service;
 import com.adapteraspring.b.*;
 import com.adapteraspring.config.RetryProperties;
 import com.adapteraspring.entity.Tasks;
+import com.adapteraspring.planner.AnswerComposer;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
@@ -14,13 +15,15 @@ public class TaskDispatcher {
     private final TaskService taskService;
     private final BTransport transport;
     private final RetryProperties retryProperties;
+    private final AnswerComposer answerComposer;
 
     public TaskDispatcher(TaskWriter taskWriter, TaskService taskService, BTransport transport,
-                          RetryProperties retryProperties) {
+                          RetryProperties retryProperties, AnswerComposer answerComposer) {
         this.taskWriter = taskWriter;
         this.taskService = taskService;
         this.transport = transport;
         this.retryProperties = retryProperties;
+        this.answerComposer = answerComposer;
     }
 
     public void attempt(UUID taskId) {
@@ -39,7 +42,9 @@ public class TaskDispatcher {
 
     private void handleResponse(Tasks task, BResponse response) {
         if ("COMPLETED".equals(response.status())) {
-            taskWriter.applyCompleted(task.getTaskId(), response.result(), response.duplicate());
+            String agentAnswer = answerComposer.compose(response.result());
+            taskWriter.applyCompleted(task.getTaskId(), response.result(),
+                    response.duplicate(), agentAnswer);
         } else if ("FAILED".equals(response.status())) {
             taskWriter.applyFailed(task.getTaskId(), response.message());
         } else if ("IN_PROGRESS".equals(response.status())) {

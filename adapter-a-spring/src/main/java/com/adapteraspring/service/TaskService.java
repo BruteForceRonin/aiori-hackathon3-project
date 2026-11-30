@@ -26,11 +26,18 @@ public class TaskService {
     }
 
     public TaskResponse create(JsonNode payload, String faultHeader) {
-        JsonNode plannedPayload = planner.plan(payload);
-        payloadValidator.validate(plannedPayload);
-        Tasks task = taskWriter.saveNew(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), plannedPayload);
+        Planner.PlannedTask plan = planner.planTask(payload);
+        payloadValidator.validate(plan.payload());
+        UUID taskId = UUID.randomUUID();
         if (faultInjection && faultHeader != null) {
-            pendingFaults.put(task.getTaskId(), faultHeader);
+            pendingFaults.put(taskId, faultHeader);
+        }
+        Tasks task;
+        try {
+            task = taskWriter.saveNew(taskId, UUID.randomUUID(), UUID.randomUUID(), plan);
+        } catch (RuntimeException failure) {
+            pendingFaults.remove(taskId);
+            throw failure;
         }
         return TaskResponse.from(task);
     }

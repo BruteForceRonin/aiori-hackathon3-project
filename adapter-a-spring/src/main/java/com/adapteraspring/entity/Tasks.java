@@ -38,6 +38,9 @@ public class Tasks {
     @Column(name = "result", columnDefinition = "jsonb")
     private JsonNode result;
 
+    @Column(name = "agent_answer")
+    private String agentAnswer;
+
     @Column(name = "state", nullable = false)
     @Enumerated(EnumType.STRING)
     private StateEnum state;
@@ -94,6 +97,10 @@ public class Tasks {
         return result;
     }
 
+    public String getAgentAnswer() {
+        return agentAnswer;
+    }
+
     public Integer getAttemptCount() {
         return attemptCount;
     }
@@ -124,6 +131,7 @@ public class Tasks {
 
     public void markInProgress() { state = StateEnum.IN_PROGRESS; attemptCount++; nextRetryAt = null; }
     public void complete(JsonNode result) { state = StateEnum.COMPLETED; this.result = result; lastError = null; nextRetryAt = null; }
+    public void setAgentAnswer(String agentAnswer) { this.agentAnswer = agentAnswer; }
     public void fail(String error) { state = StateEnum.FAILED; lastError = error; nextRetryAt = null; }
     public void interrupt(String error, Instant retryAt) { state = StateEnum.INTERRUPTED; lastError = error; nextRetryAt = retryAt; }
 }

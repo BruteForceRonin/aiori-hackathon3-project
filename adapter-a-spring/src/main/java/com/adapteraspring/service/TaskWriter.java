@@ -2,6 +2,7 @@ package com.adapteraspring.service;
 
 import com.adapteraspring.entity.DialogEvents;
 import com.adapteraspring.entity.Tasks;
+import com.adapteraspring.planner.Planner.PlannedTask;
 import com.adapteraspring.repository.DialogEventRepository;
 import com.adapteraspring.repository.TaskRepository;
 import org.springframework.stereotype.Service;
@@ -25,10 +26,18 @@ public class TaskWriter {
 
     @Transactional
     public Tasks saveNew(UUID taskId, UUID dialogId, UUID requestId, JsonNode payload) {
-        Tasks task = new Tasks(taskId, dialogId, requestId, payload,
+        return saveNew(taskId, dialogId, requestId, new PlannedTask(payload, null));
+    }
+
+    @Transactional
+    public Tasks saveNew(UUID taskId, UUID dialogId, UUID requestId, PlannedTask plan) {
+        Tasks task = new Tasks(taskId, dialogId, requestId, plan.payload(),
                 com.adapteraspring.enumerates.StateEnum.CREATED);
         Tasks saved = taskRepository.save(task);
         dialogEventRepository.save(DialogEvents.taskCreated(taskId, requestId));
+        if (plan.selectedTool() != null) {
+            dialogEventRepository.save(DialogEvents.agentDecision(taskId, requestId, plan.selectedTool()));
+        }
         return saved;
     }
 
@@ -48,8 +57,23 @@ public class TaskWriter {
 
     @Transactional
     public void applyCompleted(UUID taskId, JsonNode result, boolean duplicate) {
+        applyCompleted(taskId, result, duplicate, null);
+    }
+
+    @Transactional
+    public void applyCompleted(UUID taskId, JsonNode result, boolean duplicate, String agentAnswer) {
         Tasks task = find(taskId);
+        if (task.getState() == StateEnum.COMPLETED || task.getState() == StateEnum.FAILED) {
+            dialogEventRepository.save(DialogEvents.of(taskId, task.getRequestId(), "completed",
+                    "duplicate=" + duplicate, task.getAttemptCount()));
+            return;
+        }
         task.complete(result);
+        if (agentAnswer != null) {
+            task.setAgentAnswer(agentAnswer);
+            dialogEventRepository.save(DialogEvents.agentAnswer(
+                    taskId, task.getRequestId(), agentAnswer));
+        }
         dialogEventRepository.save(DialogEvents.of(taskId, task.getRequestId(), "completed",
                 "duplicate=" + duplicate, task.getAttemptCount()));
     }

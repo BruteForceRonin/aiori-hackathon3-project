@@ -14,11 +14,12 @@ from psycopg.types.json import Json
 from db import transaction
 from faults import CRASH_BEFORE, CRASH_DURING, DROP_RESPONSE, DELAY_PREFIX, Fault
 from models import RequestModel, ResponseModel, StatusEnum
+from worker import gemini
 from worker.factory import get_worker
 
 LOGGER = logging.getLogger(__name__)
 STALE_CLAIM_SECONDS = "STALE_CLAIM_SECONDS"
-DEFAULT_STALE_CLAIM_SECONDS = 90.0
+DEFAULT_STALE_CLAIM_SECONDS = 15.0
 
 RequestRow = tuple[Any, ...]
 
@@ -302,6 +303,11 @@ def process_request(
     try:
         if fault is not None and fault.action == CRASH_DURING:
             os._exit(1)
+
+        if worker is gemini:
+            with transaction() as connection:
+                _log_event(connection, request, "LLM_CALLED", f"Attempt {attempt}")
+
         result = worker.run(request.payload)
     except Exception as exc:
         error_message = str(exc)

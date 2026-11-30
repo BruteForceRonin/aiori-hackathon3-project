@@ -10,7 +10,7 @@ HELP.md
 
 !**/src/main/**/target/
 !**/src/test/**/target/
-!**/src/main/resources/application.properties
+
 
 ### STS ###
 .apt_generated
@@ -57,4 +57,5 @@ build/
 # OS
 .DS_Store
 Thumbs.db
+/docs
 

@@ -1,6 +1,7 @@
 package com.adapteraspring.b;
 
 import com.adapteraspring.config.BProperties;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
@@ -11,6 +12,7 @@ import java.net.http.HttpClient;
 import java.time.Duration;
 
 @Component
+@ConditionalOnProperty(name = "transport", havingValue = "rest", matchIfMissing = true)
 public class BRestClient implements BTransport {
     private final RestClient client;
     private final JsonMapper mapper = JsonMapper.builder().build();

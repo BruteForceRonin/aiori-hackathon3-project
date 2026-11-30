@@ -16,12 +16,13 @@ public record TaskResponse(
         @JsonProperty("attempt_count") Integer attemptCount,
         @JsonProperty("result") JsonNode result,
         @JsonProperty("last_error") String lastError,
+        @JsonProperty("agent_answer") String agentAnswer,
         @JsonProperty("created_at") Instant createdAt,
         @JsonProperty("updated_at") Instant updatedAt
 ) {
     public static TaskResponse from(Tasks task) {
         return new TaskResponse(task.getTaskId(), task.getState(), task.getDialogId(),
                 task.getRequestId(), task.getAttemptCount(), task.getResult(),
-                task.getLastError(), task.getCreatedAt(), task.getUpdatedAt());
+                task.getLastError(), task.getAgentAnswer(), task.getCreatedAt(), task.getUpdatedAt());
     }
 }
